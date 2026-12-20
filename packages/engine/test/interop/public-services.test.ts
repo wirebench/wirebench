@@ -7,15 +7,22 @@
  * can never prove: that a real WSDL, fetched over the wire today, still imports, still
  * generates a request the *service* accepts, and still answers it the way the contract says.
  *
- * Every operation used here is read-only — a calculator, two converters, a country lookup.
+ * Every operation used here is read-only — a calculator, a converter, a country lookup.
  * Nothing in this file creates, changes or deletes state on somebody else's server, and that
  * is a hard rule for anything added to it: these are other people's machines, run as a
  * courtesy.
  *
- * A fifth service, `soapdemo` (https://www.crcind.com/csp/samples/SOAP.Demo.cls?WSDL=1), is
+ * Another service, `soapdemo` (https://www.crcind.com/csp/samples/SOAP.Demo.cls?WSDL=1), is
  * deliberately absent: it was unreachable when the fixtures were captured (2026-09-10) and
  * again when this suite was written (2026-09-11, connection failure). If it comes back, it is
  * a read-only demo too and belongs in the table below.
+ *
+ * `numberconversion` (https://www.dataaccess.com/webservicesserver/NumberConversion.wso?WSDL)
+ * was in the table until 2026-12-20 and is out for the same reason: from 2026-10-28 every
+ * nightly run failed on it with `ECONNRESET`, and by 2026-12-20 the host reset every
+ * connection, its home page included, over HTTP/1.1, HTTP/2 and plain http. Its captured
+ * fixture still backs the hermetic WSDL, XSD and envelope tests; only the live call is gone.
+ * Its operation was `NumberToWords` (`ubiNum` 13 → "thirteen"), should it come back.
  */
 import { expect, it } from 'vitest';
 import { generateSoapRequest } from '#protocol-soap/soap/generate';
@@ -54,14 +61,6 @@ const SERVICES: readonly InteropService[] = [
     soapVersion: '1.1',
     values: { intA: '2', intB: '3' },
     expect: /<AddResult>5<\/AddResult>/,
-  },
-  {
-    name: 'numberconversion',
-    wsdlUrl: 'https://www.dataaccess.com/webservicesserver/NumberConversion.wso?WSDL',
-    operationName: 'NumberToWords',
-    soapVersion: '1.1',
-    values: { ubiNum: '13' },
-    expect: /thirteen/i,
   },
   {
     name: 'tempconvert',
